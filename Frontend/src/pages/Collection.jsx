@@ -1,0 +1,186 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import './CommonPages.css';
+
+const COLLECTIONS = [
+    { id: 1, name: 'Summer Essentials', items: 24, image: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80' },
+    { id: 2, name: 'Streetwear 2024', items: 18, image: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=800&q=80' },
+    { id: 3, name: 'Premium Basics', items: 12, image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80' },
+    { id: 4, name: 'Eco-Friendly Line', items: 30, image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80' },
+    { id: 5, name: 'Limited Edition', items: 5, image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80' },
+    { id: 6, name: 'Accessories', items: 15, image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80' }
+];
+
+const Collection = () => {
+    const [selectedCollection, setSelectedCollection] = useState(null);
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [loadingMap, setLoadingMap] = useState({});
+    const [toast, setToast] = useState({ show: false, message: '' });
+
+    const { addToCart } = useCart();
+    const { token, isAuthenticated } = useAuth();
+    const navigate = useNavigate();
+
+    const fetchCollectionProducts = async (collectionName) => {
+        setLoading(true);
+        setSelectedCollection(collectionName);
+        try {
+            const res = await fetch(`http://localhost:7000/api/products?collectionName=${encodeURIComponent(collectionName)}`);
+            const data = await res.json();
+            setProducts(data);
+        } catch (error) {
+            console.error('Error fetching collection products:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleAddToCart = (product) => {
+        addToCart(product);
+        setToast({ show: true, message: `${product.name} added to cart!` });
+        setTimeout(() => setToast({ show: false, message: '' }), 3000);
+    };
+
+    const handleBuyNow = async (product) => {
+        if (!isAuthenticated) {
+            navigate('/login');
+            return;
+        }
+
+        setLoadingMap(prev => ({ ...prev, [product._id]: true }));
+        try {
+            const orderData = {
+                orderItems: [{
+                    name: product.name,
+                    quantity: 1,
+                    image: product.image,
+                    price: product.price,
+                    product: product._id
+                }],
+                itemsPrice: product.price,
+                taxPrice: 0,
+                shippingPrice: 0,
+                totalPrice: product.price
+            };
+
+            const res = await fetch('http://localhost:7000/api/orders', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(orderData)
+            });
+
+            if (res.ok) {
+                navigate('/orders');
+            } else {
+                const data = await res.json();
+                alert(data.message || 'Order failed');
+            }
+        } catch (error) {
+            console.error('Buy Now error:', error);
+            alert('An error occurred. Please try again.');
+        } finally {
+            setLoadingMap(prev => ({ ...prev, [product._id]: false }));
+        }
+    };
+
+    return (
+        <div className="collection-page">
+            {toast.show && <div className="cart-toast">{toast.message}</div>}
+
+            <div className="page-header">
+                <h1>{selectedCollection ? selectedCollection : 'Our Collections'}</h1>
+                <p>
+                    {selectedCollection 
+                        ? `Explore the exclusive pieces in our ${selectedCollection} collection.` 
+                        : 'Explore our curated selections of premium apparel and accessories designed for the modern lifestyle.'}
+                </p>
+                {selectedCollection && (
+                    <button 
+                        className="clear-cart-btn" 
+                        style={{ marginTop: '2rem' }}
+                        onClick={() => setSelectedCollection(null)}
+                    >
+                        ← Back to Collections
+                    </button>
+                )}
+            </div>
+
+            <div className="section-container">
+                {!selectedCollection ? (
+                    <div className="collection-grid">
+                        {COLLECTIONS.map(item => (
+                            <div 
+                                key={item.id} 
+                                className="collection-card"
+                                onClick={() => fetchCollectionProducts(item.name)}
+                            >
+                                <img src={item.image} alt={item.name} />
+                                <div className="collection-overlay">
+                                    <span>{item.items} ITEMS</span>
+                                    <h2>{item.name}</h2>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="collection-products">
+                        {loading ? (
+                            <p style={{ color: 'var(--text-light)', textAlign: 'center', padding: '4rem' }}>Loading collection...</p>
+                        ) : products.length === 0 ? (
+                            <div style={{ textAlign: 'center', padding: '4rem' }}>
+                                <p style={{ color: 'var(--text-light)', marginBottom: '2rem' }}>No products found in this collection yet.</p>
+                                <button className="talk-btn" onClick={() => setSelectedCollection(null)}>View All Collections</button>
+                            </div>
+                        ) : (
+                            <div className="blog-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
+                                {products.map(product => (
+                                    <div key={product._id} className="blog-post">
+                                        <Link to={`/product/${product._id}`} className="blog-img" style={{ height: '350px' }}>
+                                            <img
+                                                src={product.image && product.image !== 'no-image.jpg'
+                                                    ? product.image
+                                                    : 'https://via.placeholder.com/400x500?text=No+Image'}
+                                                alt={product.name}
+                                            />
+                                        </Link>
+                                        <div className="blog-content" style={{ textAlign: 'center' }}>
+                                            <span className="blog-meta">{product.category}</span>
+                                            <Link to={`/product/${product._id}`} style={{ textDecoration: 'none' }}>
+                                                <h2>{product.name}</h2>
+                                            </Link>
+                                            <p style={{ fontWeight: '800', color: 'var(--accent-violet)', fontSize: '1.25rem' }}>
+                                                ₹{product.price.toLocaleString()}
+                                            </p>
+                                            <button 
+                                                className="talk-btn" 
+                                                style={{ width: '100%', marginTop: '1rem' }}
+                                                onClick={() => handleAddToCart(product)}
+                                            >
+                                                Add to Cart
+                                            </button>
+                                            <button 
+                                                className="buy-now-btn"
+                                                onClick={() => handleBuyNow(product)}
+                                                disabled={loadingMap[product._id]}
+                                            >
+                                                {loadingMap[product._id] ? 'Processing...' : 'Buy Now'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default Collection;

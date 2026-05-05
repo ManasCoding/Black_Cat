@@ -1,0 +1,158 @@
+.vacation-section {
+  padding: 5rem 0;
+  background-color: var(--bg-base);
+}
+
+.vacation-banner {
+  background: linear-gradient(135deg, #100020 0%, #1a003a 50%, #0d0018 100%);
+  border-radius: 20px;
+  padding: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 60px rgba(139,92,246,0.08);
+}
+
+/* Glowing accent orbs */
+.vacation-banner::before {
+  content: '';
+  position: absolute;
+  top: -80px;
+  left: -80px;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.18) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.vacation-banner::after {
+  content: '';
+  position: absolute;
+  bottom: -60px;
+  right: 300px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(217, 70, 168, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.vacation-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  max-width: 500px;
+}
+
+.vacation-content h2 {
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: var(--text-dark);
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.5px;
+}
+
+.vacation-content p {
+  color: var(--text-light);
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 2.5rem;
+  line-height: 1.6;
+}
+
+.vacation-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.vacation-actions button {
+  background: linear-gradient(135deg, var(--accent-violet), var(--accent-magenta));
+  color: #fff;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 4px 16px var(--glow-violet);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.vacation-actions button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px var(--glow-violet);
+}
+
+.vacation-actions button:last-child {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-dark);
+  box-shadow: none;
+}
+
+.vacation-actions button:last-child:hover {
+  border-color: var(--accent-violet);
+  color: var(--accent-violet);
+  box-shadow: 0 0 12px var(--glow-violet);
+}
+
+.vacation-images {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.vacation-pill {
+  width: 180px;
+  height: 320px;
+  border-radius: 100px;
+  border: 2px solid rgba(139, 92, 246, 0.3);
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 20px var(--glow-violet);
+}
+
+.vacation-pill img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vacation-pill:nth-child(1) {
+  transform: translateY(20px);
+}
+.vacation-pill:nth-child(2) {
+  transform: translateY(-20px);
+}
+.vacation-pill:nth-child(3) {
+  transform: translateY(20px);
+}
+
+@media (max-width: 992px) {
+  .vacation-banner {
+    flex-direction: column;
+    padding: 3rem;
+  }
+  .vacation-content {
+    text-align: center;
+    max-width: 100%;
+  }
+  .vacation-actions {
+    justify-content: center;
+  }
+  .vacation-images {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .vacation-pill {
+    width: 150px;
+    height: 260px;
+  }
+}

@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  /* Black Cat Palette */
+  --bg-base: #0a0a0c;
+  --bg-surface: #111114;
+  --bg-elevated: #18181d;
+  --bg-card: #1e1e25;
+  --bg-pink: #16141a;            /* replaces old pink bg */
+
+  --text-dark: #f0edf5;          /* primary text (light on dark) */
+  --text-light: #8a8499;         /* muted text */
+  --text-muted: #55505f;
+  --white: #f0edf5;              /* repurposed as "light" token */
+
+  /* Accents */
+  --accent-violet: #8b5cf6;      /* electric violet — primary accent */
+  --accent-gold: #f5c842;        /* golden highlight */
+  --accent-magenta: #d946a8;     /* hot magenta — secondary accent */
+  --accent-green: #8b5cf6;       /* mapped to violet so hover states stay coherent */
+  --accent-orange: #f5c842;      /* mapped to gold */
+  --accent-purple: #8b5cf6;
+
+  --border-subtle: rgba(139, 92, 246, 0.15);
+  --glow-violet: rgba(139, 92, 246, 0.25);
+  --glow-gold: rgba(245, 200, 66, 0.2);
+
+  --font-main: 'Outfit', 'Inter', sans-serif;
+  --max-width: 1280px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-main);
+  color: var(--text-dark);
+  background-color: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  transition: color 0.2s ease;
+}
+
+ul {
+  list-style: none;
+}
+
+button, input {
+  font-family: inherit;
+}
+
+/* Base Layout Classes */
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* Make native date picker icon white */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(100%);
+  cursor: pointer;
+}
