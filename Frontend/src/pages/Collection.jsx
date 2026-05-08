@@ -4,25 +4,43 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import './CommonPages.css';
 
-const COLLECTIONS = [
-    { id: 1, name: 'Summer Essentials', items: 24, image: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80' },
-    { id: 2, name: 'Streetwear 2024', items: 18, image: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=800&q=80' },
-    { id: 3, name: 'Premium Basics', items: 12, image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80' },
-    { id: 4, name: 'Eco-Friendly Line', items: 30, image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80' },
-    { id: 5, name: 'Limited Edition', items: 5, image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80' },
-    { id: 6, name: 'Accessories', items: 15, image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80' }
-];
-
 const Collection = () => {
+    const [collections, setCollections] = useState([]);
     const [selectedCollection, setSelectedCollection] = useState(null);
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [initialLoading, setInitialLoading] = useState(true);
     const [loadingMap, setLoadingMap] = useState({});
     const [toast, setToast] = useState({ show: false, message: '' });
 
     const { addToCart } = useCart();
     const { token, isAuthenticated } = useAuth();
     const navigate = useNavigate();
+
+    useEffect(() => {
+        const fetchInitialData = async () => {
+            try {
+                const res = await fetch('http://localhost:7000/api/products');
+                if (res.ok) {
+                    const data = await res.json();
+                    // Derive unique collection names
+                    const uniqueNames = [...new Set(data.map(p => p.collectionName))].filter(Boolean);
+                    const collectionData = uniqueNames.map((name, index) => ({
+                        id: index + 1,
+                        name: name,
+                        items: data.filter(p => p.collectionName === name).length,
+                        image: data.find(p => p.collectionName === name)?.image || 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80'
+                    }));
+                    setCollections(collectionData);
+                }
+            } catch (error) {
+                console.error('Error fetching initial collection data:', error);
+            } finally {
+                setInitialLoading(false);
+            }
+        };
+        fetchInitialData();
+    }, []);
 
     const fetchCollectionProducts = async (collectionName) => {
         setLoading(true);
@@ -112,21 +130,27 @@ const Collection = () => {
             </div>
 
             <div className="section-container">
-                {!selectedCollection ? (
+                {initialLoading ? (
+                    <p style={{ color: 'var(--text-light)', textAlign: 'center', padding: '4rem' }}>Loading collections...</p>
+                ) : !selectedCollection ? (
                     <div className="collection-grid">
-                        {COLLECTIONS.map(item => (
-                            <div 
-                                key={item.id} 
-                                className="collection-card"
-                                onClick={() => fetchCollectionProducts(item.name)}
-                            >
-                                <img src={item.image} alt={item.name} />
-                                <div className="collection-overlay">
-                                    <span>{item.items} ITEMS</span>
-                                    <h2>{item.name}</h2>
+                        {collections.length === 0 ? (
+                            <p style={{ color: 'var(--text-light)', textAlign: 'center', padding: '4rem', gridColumn: '1/-1' }}>No collections found in database.</p>
+                        ) : (
+                            collections.map(item => (
+                                <div 
+                                    key={item.id} 
+                                    className="collection-card"
+                                    onClick={() => fetchCollectionProducts(item.name)}
+                                >
+                                    <img src={item.image} alt={item.name} />
+                                    <div className="collection-overlay">
+                                        <span>{item.items} ITEMS</span>
+                                        <h2>{item.name}</h2>
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            ))
+                        )}
                     </div>
                 ) : (
                     <div className="collection-products">

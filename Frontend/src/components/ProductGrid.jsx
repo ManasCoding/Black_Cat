@@ -1,31 +1,50 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './ProductGrid.css';
 
-const products = [
-  { id: 1, image: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=600&h=800&auto=format&fit=crop&q=80', label: null },
-  { id: 2, image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=600&h=800&auto=format&fit=crop&q=80', label: null },
-  { id: 3, image: 'https://images.unsplash.com/photo-1491336477066-31156b5e4f35?w=600&h=800&auto=format&fit=crop&q=80', label: { text: 'Hot', type: 'hot' } },
-  { id: 4, image: 'https://images.unsplash.com/photo-1543132220-4bf3de6e10ae?w=600&h=800&auto=format&fit=crop&q=80', label: { text: '-10%', type: 'discount' }, label2: { text: 'Hot', type: 'hot' } },
-];
-
 export default function ProductGrid() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await fetch('http://localhost:7000/api/products');
+        if (res.ok) {
+          const data = await res.json();
+          setProducts(data.slice(0, 4)); // Show first 4 products
+        }
+      } catch (error) {
+        console.error('Error fetching products for grid:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  if (loading) return <div className="container" style={{padding: '4rem', textAlign: 'center', color: 'rgba(255,255,255,0.4)'}}>Loading...</div>;
+
   return (
     <section className="product-section">
       <div className="container">
         <h2 className="section-title">T-shirt Printing for Everyone</h2>
         <div className="product-grid">
           {products.map(product => (
-            <div key={product.id} className="product-card">
+            <div key={product._id} className="product-card">
               <div className="image-container">
-                <img src={product.image} alt={`Product ${product.id}`} />
+                <img 
+                  src={product.image && product.image !== 'no-image.jpg' ? product.image : 'https://via.placeholder.com/600x800?text=No+Image'} 
+                  alt={product.name} 
+                />
                 <div className="labels">
-                  {product.label && (
-                    <span className={`label ${product.label.type}`}>{product.label.text}</span>
-                  )}
-                  {product.label2 && (
-                    <span className={`label ${product.label2.type}`}>{product.label2.text}</span>
+                  {product.category && (
+                    <span className="label hot">{product.category}</span>
                   )}
                 </div>
+              </div>
+              <div className="product-info-minimal" style={{ marginTop: '1rem', textAlign: 'center' }}>
+                <h3 style={{ fontSize: '1rem', marginBottom: '0.5rem', color: 'white' }}>{product.name}</h3>
+                <p style={{ color: 'var(--accent-violet)', fontWeight: 'bold' }}>₹{product.price.toLocaleString()}</p>
               </div>
             </div>
           ))}

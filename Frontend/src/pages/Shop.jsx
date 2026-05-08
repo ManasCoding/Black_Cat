@@ -5,16 +5,6 @@ import { useCart } from '../context/CartContext';
 import CheckoutModal from '../components/CheckoutModal';
 import './CommonPages.css';
 
-const STATIC_PRODUCTS = [
-    { _id: 's1', name: 'Noir Oversized Hoodie', price: 3299, category: 'Apparel', image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80' },
-    { _id: 's2', name: 'Stealth Cargo Joggers', price: 3899, category: 'Bottoms', image: 'https://images.unsplash.com/photo-1624371414361-e6e0edccbf1d?auto=format&fit=crop&w=800&q=80' },
-    { _id: 's3', name: 'Shadow Essential Tee', price: 1499, category: 'Apparel', image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80' },
-    { _id: 's4', name: 'Onyx Canvas Tote', price: 899, category: 'Accessories', image: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80' },
-    { _id: 's5', name: 'Noir Tech Sneakers', price: 6499, category: 'Footwear', image: 'https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?auto=format&fit=crop&w=800&q=80' },
-    { _id: 's6', name: 'Obsidian Denim Jacket', price: 5499, category: 'Apparel', image: 'https://images.unsplash.com/photo-1551537482-f20300fc4ea1?auto=format&fit=crop&w=800&q=80' },
-    { _id: 's7', name: 'Midnight Knit Beanie', price: 999, category: 'Accessories', image: 'https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=800&q=80' },
-    { _id: 's8', name: 'Ink Black Windbreaker', price: 4299, category: 'Outerwear', image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80' }
-];
 
 const CATEGORIES = ['All Products', 'Apparel', 'Bottoms', 'Outerwear', 'Footwear', 'Accessories', 'Limited Releases'];
 
@@ -46,10 +36,10 @@ const Shop = () => {
             const res = await fetch('http://localhost:7000/api/products');
             if (!res.ok) throw new Error('API unavailable');
             const data = await res.json();
-            // If DB is empty or not connected, fallback to static
-            setProducts(data.length > 0 ? data : STATIC_PRODUCTS);
-        } catch {
-            setProducts(STATIC_PRODUCTS);
+            setProducts(data);
+        } catch (error) {
+            console.error('Fetch products error:', error);
+            setProducts([]);
         } finally {
             setLoading(false);
         }
@@ -123,9 +113,9 @@ const Shop = () => {
         return catOk && brandOk && colorOk && priceOk && searchOk;
     });
 
-    const uniqueCategories = [...new Set(products.map(p => p.category))].filter(Boolean);
-    const uniqueBrands = [...new Set(products.map(p => p.brand))].filter(Boolean);
-    const uniqueColors = [...new Set(products.map(p => p.color))].filter(Boolean);
+    const uniqueCategories = products ? [...new Set(products.map(p => p.category))].filter(Boolean) : [];
+    const uniqueBrands = products ? [...new Set(products.map(p => p.brand))].filter(Boolean) : [];
+    const uniqueColors = products ? [...new Set(products.map(p => p.color))].filter(Boolean) : [];
 
     const toggleCategory = (category) => {
         setSelectedCategories(prev => 
